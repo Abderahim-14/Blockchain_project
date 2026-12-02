@@ -51,10 +51,10 @@ npm run dev             # http://localhost:5173
 
 | # | Actor | Dashboard |
 |---|---|---|
-| 0 | ANPP (Regulator) | /regulator |
+| 0 | ANPP — regulator | /regulator |
 | 1 | Sanofi Algérie (Manufacturer) | /manufacturer |
 | 2 | Saidal (Manufacturer) | /manufacturer |
-| 3 | Pharma Est (Distributor) | /distributor |
+| 3 | Pharma Est — distributor | /distributor |
 | 4 | Pharmacie El Amel, Bab Ezzouar (Pharmacy) | /pharmacy |
 | 5 | Pharmacie Ibn Sina, Hydra (Pharmacy) | /pharmacy |
 
@@ -77,5 +77,7 @@ on the printed QR (it opens the verify link directly).
 ## Front-end overview
 - `src/lib/chain.js`: contract address/ABI, read-only provider, ID hashing (same formulas as the contract), readable error messages
 - `src/lib/wallet.jsx`: MetaMask connection, role detection, transaction helper; every write is dry-run first so reverts show the contract's own error
-- `src/pages/`: Home · Regulator · Manufacturer · Custody (distributor + pharmacy) · Verify (public, no wallet) · Scan · BatchHistory · Labels
+- `src/lib/data.jsx`: loads batches, actors and every contract event once, refreshes on each new block; all dashboards read from it
+- `src/pages/`: Home · Regulator (overview) · Manufacturer · Distributor · Pharmacy (counter) · Verify (public, no wallet) · Scan · BatchHistory · Labels
+- Design: Figma file "Blcokchain_project" (screens 00–05); Tailwind tokens in `tailwind.config.js` match its colour styles
 - Plaintext serials never go on-chain: batches created in the UI keep them in the browser (for printing labels); only `keccak256(batchId, serial)` is stored.
