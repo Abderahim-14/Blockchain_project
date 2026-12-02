@@ -1,0 +1,10 @@
+[
+  { "code": "PARA-1000-TAB", "name": "Doliprane 1000 mg", "inn": "Paracétamol", "dosage": "1000 mg", "form": "Comprimé", "pack": "Boîte de 8", "lab": "Sanofi Algérie" },
+  { "code": "PARA-500-TAB",  "name": "Paracétamol 500 mg", "inn": "Paracétamol", "dosage": "500 mg", "form": "Comprimé", "pack": "Boîte de 20", "lab": "Saidal" },
+  { "code": "AMOX-500-CAP",  "name": "Amoxicilline 500 mg", "inn": "Amoxicilline", "dosage": "500 mg", "form": "Gélule", "pack": "Boîte de 12", "lab": "Saidal" },
+  { "code": "AMCL-1G-TAB",   "name": "Amoxicilline/Acide clavulanique 1 g", "inn": "Amoxicilline + Acide clavulanique", "dosage": "1 g / 125 mg", "form": "Comprimé", "pack": "Boîte de 12", "lab": "Saidal" },
+  { "code": "IBU-400-TAB",   "name": "Ibuprofène 400 mg", "inn": "Ibuprofène", "dosage": "400 mg", "form": "Comprimé", "pack": "Boîte de 20", "lab": "Saidal" },
+  { "code": "MET-850-TAB",   "name": "Metformine 850 mg", "inn": "Metformine", "dosage": "850 mg", "form": "Comprimé", "pack": "Boîte de 30", "lab": "Saidal" },
+  { "code": "AML-5-TAB",     "name": "Amlodipine 5 mg", "inn": "Amlodipine", "dosage": "5 mg", "form": "Comprimé", "pack": "Boîte de 30", "lab": "Saidal" },
+  { "code": "OMEP-20-CAP",   "name": "Oméprazole 20 mg", "inn": "Oméprazole", "dosage": "20 mg", "form": "Gélule", "pack": "Boîte de 14", "lab": "Saidal" }
+]
