@@ -65,7 +65,7 @@ export default function Pharmacy() {
         </section>
 
         {/* Result */}
-        <section className="flex min-h-[420px] flex-col overflow-hidden rounded-3xl border border-line bg-white">
+        <section className="flex flex-col overflow-hidden md:min-h-[420px] rounded-3xl border border-line bg-white">
           {v ? (
             <div className={`flex items-center gap-3.5 px-[22px] py-[18px] text-white ${v[1]}`}>
               <span className="rounded-full bg-white/20 p-2"><VIcon className="h-[22px] w-[22px]" /></span>
@@ -129,7 +129,7 @@ export default function Pharmacy() {
       <section className="mt-5 rounded-3xl bg-surf p-[22px]">
         <p className="text-[15px] font-medium">In stock</p>
         <p className="text-[11.5px] text-faint">Batches you currently hold · sold boxes come from on-chain sales</p>
-        <div className="mt-3 grid grid-cols-[1.6fr_.6fr_.7fr_1.4fr_.7fr] gap-3 px-3.5 text-[10.5px] font-medium uppercase tracking-eyebrow text-faint"><span>Medicine</span><span>Lot</span><span>Expires</span><span>Sold</span><span>Status</span></div>
+        <div className="mt-3 grid grid-cols-[1.4fr_1fr_.8fr] md:grid-cols-[1.6fr_.6fr_.7fr_1.4fr_.7fr] gap-3 px-3.5 text-[10.5px] font-medium uppercase tracking-eyebrow text-faint"><span>Medicine</span><span className="hidden md:block">Lot</span><span className="hidden md:block">Expires</span><span>Sold</span><span>Status</span></div>
         <div className="mt-2 space-y-2">
           {held.length === 0 && <Empty>No batch in stock. Accept a delivery first.</Empty>}
           {held.map(b => {
@@ -137,9 +137,9 @@ export default function Pharmacy() {
             const st = b.recalled ? ["Recalled", "red"] : daysLeft(b, now) < 0 ? ["Expired", "amber"] : daysLeft(b, now) < 90 ? ["Expires soon", "amber"] : ["Active", "green"];
             return (
               <button key={b.id} onClick={() => setCode({ batchId: b.id, serial: "" })}
-                className="grid w-full grid-cols-[1.6fr_.6fr_.7fr_1.4fr_.7fr] items-center gap-3 rounded-[14px] bg-white px-3.5 py-[11px] text-left text-[12.5px]">
+                className="grid w-full grid-cols-[1.4fr_1fr_.8fr] md:grid-cols-[1.6fr_.6fr_.7fr_1.4fr_.7fr] items-center gap-3 rounded-[14px] bg-white px-3.5 py-[11px] text-left text-[12.5px]">
                 <span className="flex items-center gap-2.5 font-medium"><span className="rounded-lg bg-brand-600 p-[5px] text-white"><Pill className="h-3 w-3" /></span>{b.productName}</span>
-                <span className="text-muted">{b.lotNumber}</span><span className="text-muted">{fmtDate(b.expiryDate)}</span>
+                <span className="hidden text-muted md:block">{b.lotNumber}</span><span className="hidden text-muted md:block">{fmtDate(b.expiryDate)}</span>
                 <span className="flex items-center gap-2.5"><span className="h-1.5 w-full max-w-[200px] rounded bg-surf"><span className="block h-1.5 rounded bg-brand-500" style={{ width: `${pct}%` }} /></span><span className="whitespace-nowrap font-medium">{sold} / {b.serialCount}</span></span>
                 <span><Badge tone={st[1]}>{st[0]}</Badge></span>
               </button>

@@ -7,3 +7,6 @@
   body { background: white; }
   main { padding: 0 !important; max-width: none !important; }
 }
+
+/* Grid items may shrink below their content width, so long text truncates instead of widening the page on phones. */
+.grid > * { min-width: 0; }

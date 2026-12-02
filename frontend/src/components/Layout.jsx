@@ -20,7 +20,7 @@ function Sidebar() {
   const initials = (roles?.name || "?").replace(/\s*\(.*\)/, "").split(/[\s,]+/).filter(Boolean);
   const initials2 = (initials.length > 1 ? initials.slice(0, 2).map(w => w[0]).join("") : (initials[0] || "?").slice(0, 2)).toUpperCase();
   return (
-    <aside className="sticky top-6 flex h-[calc(100vh-48px)] w-20 shrink-0 flex-col items-center gap-2.5 py-6">
+    <aside className="sticky top-6 hidden h-[calc(100vh-48px)] w-20 shrink-0 flex-col items-center gap-2.5 py-6 md:flex">
       <Link to="/" title="PharmaChain" className="rounded-[14px] bg-ink p-2.5 text-white"><ShieldCheck className="h-[22px] w-[22px]" /></Link>
       <div className="h-4" />
       {items.map(({ to, icon: Icon, label }) => (
@@ -40,15 +40,38 @@ function Sidebar() {
   );
 }
 
+// Phones: the sidebar becomes a slim sticky bar at the top.
+function TopBar() {
+  const { roles, account } = useWallet();
+  const items = NAV.filter(n => !n.role || roles?.[n.role]);
+  const words = (roles?.name || "?").replace(/\s*\(.*\)/, "").split(/[\s,]+/).filter(Boolean);
+  const initials = (words.length > 1 ? words.slice(0, 2).map(w => w[0]).join("") : (words[0] || "?").slice(0, 2)).toUpperCase();
+  return (
+    <div className="sticky top-0 z-40 flex items-center gap-1 border-b border-line bg-white/95 px-3 py-2 backdrop-blur md:hidden print:hidden">
+      <Link to="/" title="PharmaChain" className="mr-1 rounded-[11px] bg-ink p-2 text-white"><ShieldCheck className="h-[18px] w-[18px]" /></Link>
+      <nav className="flex flex-1 items-center gap-0.5 overflow-x-auto">
+        {items.map(({ to, icon: Icon, label }) => (
+          <NavLink key={to} to={to} aria-label={label} className={({ isActive }) =>
+            `flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-medium ${isActive ? "bg-brand-50 text-brand-600" : "text-faint"}`}>
+            {({ isActive }) => <><Icon className="h-[18px] w-[18px]" />{isActive && <span>{label}</span>}</>}
+          </NavLink>
+        ))}
+      </nav>
+      {account && <div title={`${roles?.name || "Unregistered"} · ${account}`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">{initials}</div>}
+    </div>
+  );
+}
+
 export default function Layout() {
   const { refreshRoles } = useWallet();
   const { block } = useData();
   useEffect(() => { refreshRoles().catch(() => {}); }, [block, refreshRoles]); // roles can change when the regulator approves/revokes
   return (
-    <div className="min-h-screen bg-canvas p-6 print:bg-white print:p-0">
-      <div className="mx-auto flex min-h-[calc(100vh-48px)] max-w-[1440px] rounded-4xl bg-white print:rounded-none">
+    <div className="min-h-screen bg-white md:bg-canvas md:p-6 print:bg-white print:p-0">
+      <TopBar />
+      <div className="mx-auto flex max-w-[1440px] bg-white md:min-h-[calc(100vh-48px)] md:rounded-4xl print:rounded-none">
         <div className="print:hidden"><Sidebar /></div>
-        <main className="min-w-0 flex-1 px-5 py-7 pr-8 print:p-0">
+        <main className="min-w-0 flex-1 px-4 py-5 md:px-5 md:py-7 md:pr-8 print:p-0">
           {!isDeployed && (
             <div className="mb-5 flex items-center gap-3 rounded-2xl bg-amberx-50 px-4 py-3 text-sm text-amberx-500">
               <AlertTriangle className="h-4 w-4" /> No contract found. Start the local node and run the deploy script.
@@ -76,9 +99,9 @@ export function PageHeader({ eyebrow, title, subtitle, action }) {
   return (
     <header className="mb-[18px] print:hidden">
       <div className="flex flex-wrap items-center gap-4">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 basis-full md:flex-1 md:basis-auto">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="mt-1.5 text-[40px] font-normal leading-tight tracking-tightest text-ink">{title}</h1>
+          <h1 className="mt-1.5 text-[30px] font-normal leading-tight tracking-tightest text-ink md:text-[40px]">{title}</h1>
           {subtitle && <p className="mt-1 text-[13px] text-muted">{subtitle}</p>}
         </div>
         <form onSubmit={go} className="hidden w-[250px] items-center gap-2 rounded-full bg-surf px-3.5 py-2.5 lg:flex">
@@ -91,10 +114,10 @@ export function PageHeader({ eyebrow, title, subtitle, action }) {
         </span>
         {account ? action : <Button onClick={connect} busy={connecting}><Wallet className="h-4 w-4" /> Connect wallet</Button>}
         {account && (
-          <IconButton title={incoming ? `${incoming} delivery waiting for you` : "No deliveries waiting"} className="relative">
+          <span className="hidden md:block"><IconButton title={incoming ? `${incoming} delivery waiting for you` : "No deliveries waiting"} className="relative">
             <Bell className="h-[18px] w-[18px]" />
             {incoming > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-500 px-1 text-[10px] font-semibold text-white">{incoming}</span>}
-          </IconButton>
+          </IconButton></span>
         )}
       </div>
       {error && <div className="mt-3 rounded-xl bg-danger-50 px-4 py-2 text-sm text-danger-500">{error}</div>}

@@ -6,13 +6,13 @@ const ICONS = { manufacturer: Factory, distributor: Truck, pharmacy: Store, pati
 // "Where this batch has been": four numbered steps, current holder highlighted.
 export default function Journey({ steps }) {
   return (
-    <div className="flex items-stretch gap-2">
+    <div className="grid grid-cols-2 gap-2 md:flex md:items-stretch">
       {steps.map((s, i) => {
         const Icon = ICONS[s.key];
         const now = s.state === "now";
         const todo = s.state === "todo";
         return (
-          <div key={s.key} className="flex flex-1 items-center gap-2">
+          <div key={s.key} className="flex min-w-0 flex-1 items-center gap-2">
             <div className={`flex-1 rounded-[18px] bg-white p-4 ${now ? "border-[1.5px] border-brand-500" : "border border-line"} ${todo ? "opacity-60" : ""}`}>
               <div className="flex items-center justify-between">
                 <span className={`rounded-[10px] p-[7px] ${now ? "bg-brand-600 text-white" : "bg-surf text-ink"}`}><Icon className="h-4 w-4" /></span>
@@ -24,7 +24,7 @@ export default function Journey({ steps }) {
               <p className="mt-1 truncate text-[14.5px] font-medium text-ink">{s.name}</p>
               <p className="mt-0.5 truncate text-xs text-muted">{s.sub}</p>
             </div>
-            {i < steps.length - 1 && <ArrowRight className="h-4 w-4 shrink-0 text-faint" />}
+            {i < steps.length - 1 && <ArrowRight className="hidden h-4 w-4 shrink-0 text-faint md:block" />}
           </div>
         );
       })}

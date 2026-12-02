@@ -12,9 +12,9 @@ export default function BatchSummary({ batch, events, names, now, eyebrow, sente
   const Icon = alert ? AlertTriangle : Package;
   return (
     <section className="space-y-5 rounded-3xl bg-surf p-6">
-      <div className="flex items-start gap-4">
+      <div className="flex flex-wrap items-start gap-4">
         <span className={`rounded-[14px] p-2.5 ${alert ? "bg-danger-50 text-danger-500" : "bg-brand-50 text-brand-600"}`}><Icon className="h-[22px] w-[22px]" /></span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-[220px]">
           {eyebrow && <Eyebrow className={alert ? "!text-danger-500" : ""}>{eyebrow}</Eyebrow>}
           <div className="mt-1 flex flex-wrap items-center gap-2.5">
             <h2 className="text-2xl font-normal tracking-tight text-ink">{batch.productName}</h2>
