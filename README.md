@@ -11,30 +11,28 @@ QR code and see whether it is **Genuine**, **Unknown** (counterfeit), **Already 
 ## Repository
 
 ```
-contracts/        PharmaRegistry.sol: Halla (spec in docs/CONTRACT_SPEC.md)
-test/             Hardhat tests: Halla
-scripts/          deploy + seed: Halla
-frontend/         React + Vite + ethers v6 app: Abderahim
-dev-chain/        TEMPORARY stand-in contract + seed so the front-end runs today; delete once Halla's is ready
+contracts/        PharmaRegistry.sol (spec in docs/CONTRACT_SPEC.md)
+test/             44 Hardhat + Chai tests, 100% coverage
+scripts/          deploy.js (contract + actors) · seed.js (demo batches)
+frontend/         React + Vite + ethers v6 app
 data/products.json   demo medicine catalogue
-docs/             CONTRACT_SPEC.md (what the contract must do) · PROBLEM_FACTS.md (sources for report)
+docs/             ARCHITECTURE · CONTRACT_SPEC · PROBLEM_FACTS · REPORT_CONTRACT
 ```
 
 ## Run it locally
 
-Needs Node.js 20+ and MetaMask in Chrome.
+Needs Node.js 20+ and MetaMask in Chrome. All blockchain commands run from the **repo root**.
 
 **Terminal 1: local blockchain**
 ```bash
-cd dev-chain            # later: the repo root, with Halla's Hardhat project
 npm install
 npm run node            # Hardhat node on :8545, prints 20 test accounts + private keys
 ```
 
 **Terminal 2: deploy + demo data**
 ```bash
-cd dev-chain
-npm run deploy          # writes frontend/src/contract/PharmaRegistry.json and public/serials/
+npm run deploy          # deploys, approves the 5 actors, writes frontend/src/contract/PharmaRegistry.json
+npm run seed            # creates the 3 demo batches, writes frontend/public/serials/
 ```
 
 **Terminal 3: front-end**
@@ -42,6 +40,13 @@ npm run deploy          # writes frontend/src/contract/PharmaRegistry.json and p
 cd frontend
 npm install
 npm run dev             # http://localhost:5173
+```
+
+**Tests**
+```bash
+npm test                # 44 tests
+npm run coverage        # coverage report
+npm run gas             # gas used by each function
 ```
 
 ### MetaMask setup (once)
@@ -61,7 +66,7 @@ npm run dev             # http://localhost:5173
 3. **Every time you restart the node:** MetaMask → Settings → Advanced → *Clear activity tab data*
    (otherwise it reuses old nonces and transactions fail).
 
-### Demo data after `npm run deploy`
+### Demo data after `npm run deploy` + `npm run seed`
 - **Doliprane 1000 mg, lot D2612A** (Sanofi): full journey to Pharmacie El Amel. Serials `BX-0001` to `BX-0020`.
 - **Amoxicilline 500 mg, lot A2611B** (Saidal): at the distributor.
 - **Ibuprofène 400 mg, lot I2612C** (Saidal): still at the factory, ready to send.

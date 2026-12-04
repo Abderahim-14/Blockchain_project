@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import { ethers } from "ethers";
 import { Package, Truck, ShoppingBag, Undo2, Clock, Users, ShieldCheck, ChevronRight, UserPlus, UserMinus, Factory, Store, Send } from "lucide-react";
 import { useWallet, useTx } from "../lib/wallet";
-import { useData, isPending, daysLeft, ago, DAY, soldCount } from "../lib/data";
+import { useData, isPending, daysLeft, ago, DAY, soldCount, batchStatus } from "../lib/data";
 import { ROLES, ROLE_LABEL, shortAddr } from "../lib/chain";
 import { PageHeader } from "../components/Layout";
 import { AuditNote, Badge, Button, Card, Field, KpiCard, Modal, PanelHeader, TxMessage, Eyebrow, inputCls } from "../components/ui";
 import BatchSummary from "../components/BatchSummary";
 import { ActivityList } from "../components/Activity";
+import { RecallModal } from "../components/Queue";
 
 const ROLE_UI = {
   [ROLES.MANUFACTURER]: { icon: Factory, tone: "blue" },
@@ -138,6 +139,8 @@ export default function Regulator() {
         </Card></section>
       </div>
 
+      <AllBatches />
+
       <ApproveModal open={approveOpen} onClose={() => setApproveOpen(false)} />
     </div>
   );
@@ -177,5 +180,39 @@ function ApproveModal({ open, onClose }) {
       <AuditNote>Revocable at any time from the actors list. Revoking stops the address immediately.</AuditNote>
       <TxMessage tx={tx} />
     </Modal>
+  );
+}
+
+// Every batch on the network. The regulator can force a recall on any of them.
+function AllBatches() {
+  const { batches, events, names, now } = useData();
+  const tx = useTx();
+  const [recall, setRecall] = useState(null);
+  return (
+    <Card className="mt-5" title="All batches" subtitle={`${batches.length} batches on the network · as regulator you can recall any of them`}>
+      <div className="hidden grid-cols-[1.6fr_.7fr_1.2fr_.6fr_.7fr_auto] gap-3 px-3.5 text-[10.5px] font-medium uppercase tracking-eyebrow text-faint md:grid">
+        <span>Medicine</span><span>Lot</span><span>Held by</span><span>Sold</span><span>Status</span><span className="w-[150px]" />
+      </div>
+      <div className="mt-2 space-y-2">
+        {batches.map(b => {
+          const st = batchStatus(b, now);
+          return (
+            <div key={b.id} data-batch={b.lotNumber} className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-[14px] bg-white px-3.5 py-2.5 text-[12.5px] md:grid-cols-[1.6fr_.7fr_1.2fr_.6fr_.7fr_auto]">
+              <div className="min-w-0"><p className="truncate font-medium">{b.productName}</p><p className="truncate text-[11px] text-faint md:hidden">Lot {b.lotNumber} · {names[b.currentHolder.toLowerCase()] || shortAddr(b.currentHolder)}</p></div>
+              <span className="hidden text-muted md:block">{b.lotNumber}</span>
+              <span className="hidden truncate text-muted md:block">{names[b.currentHolder.toLowerCase()] || shortAddr(b.currentHolder)}</span>
+              <span className="hidden text-muted md:block">{soldCount(events, b.id)} / {b.serialCount}</span>
+              <span className="hidden md:block"><Badge tone={st.tone}>{st.label}</Badge></span>
+              <div className="flex w-[150px] items-center justify-end gap-1.5">
+                <Link to={`/batch/${b.id}`} className="rounded-full px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-surf">Open</Link>
+                {!b.recalled && <Button variant="danger" className="!px-3 !py-1.5 text-xs" onClick={() => setRecall(b)}><Undo2 className="h-3.5 w-3.5" /> Recall</Button>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <TxMessage tx={tx} />
+      {recall && <RecallModal open={!!recall} onClose={() => setRecall(null)} batch={recall} tx={tx} />}
+    </Card>
   );
 }
