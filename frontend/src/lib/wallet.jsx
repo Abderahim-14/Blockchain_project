@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ethers } from "ethers";
-import { CHAIN_ID, ROLES, getReadContract, getWriteContract, isDeployed, readableError } from "./chain";
+import { CHAIN_ID, IS_LOCAL, ROLES, getReadContract, getWriteContract, isDeployed, readableError } from "./chain";
 
 const WalletCtx = createContext(null);
 const HEX_CHAIN = "0x" + CHAIN_ID.toString(16);
 
-async function ensureLocalNetwork() {
+// Puts MetaMask on the network the contract lives on (Hardhat local or Sepolia).
+async function ensureNetwork() {
   const current = await window.ethereum.request({ method: "eth_chainId" });
   if (current === HEX_CHAIN) return;
   try {
@@ -14,8 +15,12 @@ async function ensureLocalNetwork() {
     if (e.code !== 4902) throw e;
     await window.ethereum.request({
       method: "wallet_addEthereumChain",
-      params: [{ chainId: HEX_CHAIN, chainName: "Hardhat Local", rpcUrls: ["http://127.0.0.1:8545"],
-        nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 } }],
+      params: [IS_LOCAL
+        ? { chainId: HEX_CHAIN, chainName: "Hardhat Local", rpcUrls: ["http://127.0.0.1:8545"],
+            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 } }
+        : { chainId: HEX_CHAIN, chainName: "Sepolia", rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
+            nativeCurrency: { name: "Sepolia Ether", symbol: "ETH", decimals: 18 },
+            blockExplorerUrls: ["https://sepolia.etherscan.io"] }],
     });
   }
 }
@@ -70,7 +75,7 @@ export function WalletProvider({ children }) {
     if (!isDeployed) { setError("The contract isn't deployed yet. Run the deploy script first."); return; }
     setConnecting(true);
     try {
-      await ensureLocalNetwork();
+      await ensureNetwork();
       const [addr] = await window.ethereum.request({ method: "eth_requestAccounts" });
       await load(addr);
     } catch (e) {

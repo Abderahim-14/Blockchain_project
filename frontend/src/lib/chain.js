@@ -1,17 +1,30 @@
 import { ethers } from "ethers";
 
-// The deploy script writes src/contract/PharmaRegistry.json ({ address, chainId, abi }).
+// The deploy script writes one file per network:
+//   src/contract/PharmaRegistry.json  local Hardhat node (git-ignored)
+//   src/contract/sepolia.json         public Sepolia testnet (committed, used by the hosted site)
+// VITE_NETWORK=sepolia picks the Sepolia deployment; anything else uses the local one.
 // Loaded with a glob so the app still builds (and explains itself) before the first deploy.
-const found = import.meta.glob("../contract/PharmaRegistry.json", { eager: true });
-const deployment = Object.values(found)[0]?.default ?? null;
+const files = import.meta.glob("../contract/*.json", { eager: true });
+export const NETWORK = import.meta.env.VITE_NETWORK === "sepolia" ? "sepolia" : "localhost";
+const deployment = (NETWORK === "sepolia" ? files["../contract/sepolia.json"] : files["../contract/PharmaRegistry.json"])?.default ?? null;
 
 export const isDeployed = Boolean(deployment?.address);
+export const IS_LOCAL = NETWORK === "localhost";
 export const CONTRACT_ADDRESS = deployment?.address;
-export const CHAIN_ID = deployment?.chainId ?? 31337;
+export const CHAIN_ID = deployment?.chainId ?? (IS_LOCAL ? 31337 : 11155111);
 export const ABI = deployment?.abi ?? [];
+// Events are read from the deployment block on, not from the start of the chain.
+export const DEPLOY_BLOCK = deployment?.deployBlock ?? 0;
+export const EXPLORER = deployment?.explorer ?? null;
+export const NETWORK_LABEL = IS_LOCAL ? "Hardhat local" : "Sepolia testnet";
 
-// Phones on the same Wi-Fi reach the laptop's node through the page's own hostname.
-export const RPC_URL = import.meta.env.VITE_RPC_URL || `http://${window.location.hostname}:8545`;
+// Local: phones on the same Wi-Fi reach the laptop's node through the page's own hostname.
+// Sepolia: a free public endpoint, or your own (Alchemy, Infura...) through VITE_RPC_URL.
+export const RPC_URL = import.meta.env.VITE_RPC_URL
+  || (IS_LOCAL ? `http://${window.location.hostname}:8545` : "https://ethereum-sepolia-rpc.publicnode.com");
+// How often the site checks for a new block (Sepolia makes one every ~12 s).
+export const POLL_MS = IS_LOCAL ? 2000 : 6000;
 
 export const ROLES = {
   REGULATOR: ethers.ZeroHash, // DEFAULT_ADMIN_ROLE
@@ -61,7 +74,7 @@ export function randomSerials(prefix, count) {
 }
 
 // Plaintext serials stay off-chain. Batches created in the UI keep them in this browser;
-// seeded batches ship them in /public/serials/<batchId>.json.
+// seeded batches ship them in /public/serials/ (local) or /public/serials-sepolia/ (Sepolia).
 export function saveSerials(batchId, data) {
   try { localStorage.setItem(`serials:${batchId}`, JSON.stringify(data)); } catch { /* storage unavailable */ }
 }
@@ -71,7 +84,7 @@ export async function loadSerials(batchId) {
     if (raw) return JSON.parse(raw);
   } catch { /* storage unavailable */ }
   try {
-    const res = await fetch(`/serials/${batchId}.json`);
+    const res = await fetch(`/${IS_LOCAL ? "serials" : "serials-sepolia"}/${batchId}.json`);
     if (res.ok) return await res.json();
   } catch { /* not seeded */ }
   return null;
@@ -140,6 +153,9 @@ export function readableError(err) {
   const msg = err.shortMessage || err.reason || err.message || String(err);
   const named = Object.keys(ERROR_TEXT).find(k => msg.includes(k));
   if (named) return ERROR_TEXT[named];
-  if (/could not detect network|failed to fetch|ECONNREFUSED/i.test(msg)) return "Can't reach the local blockchain. Is `npx hardhat node` running?";
+  if (/could not detect network|failed to fetch|ECONNREFUSED/i.test(msg)) {
+    return IS_LOCAL ? "Can't reach the local blockchain. Is `npm run node` running?" : "Can't reach the Sepolia network right now. Check your connection and try again.";
+  }
+  if (/insufficient funds/i.test(msg)) return "This account has no test ETH left to pay for gas.";
   return msg;
 }

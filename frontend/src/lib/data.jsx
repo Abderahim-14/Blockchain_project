@@ -1,14 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { NO_ADDRESS, ROLES, getReadContract, getReadProvider, isDeployed, readableError, toBatch } from "./chain";
+import { DEPLOY_BLOCK, IS_LOCAL, NO_ADDRESS, POLL_MS, ROLES, getReadContract, getReadProvider, isDeployed, readableError, toBatch } from "./chain";
 
 const DataCtx = createContext(null);
 const EVENT_NAMES = new Set(["ActorApproved", "ActorRevoked", "BatchRegistered", "SerialsAdded", "BatchSent", "BatchAccepted", "BoxSold", "BatchRecalled"]);
 const DAY = 86400;
+// Public RPC endpoints cap how many blocks one log query may cover.
+const LOG_CHUNK = IS_LOCAL ? Infinity : 9000;
+
+// Fetches the contract's events from `from` to `to`, in chunks the RPC accepts.
+async function fetchLogs(contract, from, to) {
+  const out = [];
+  for (let start = from; start <= to; start += LOG_CHUNK === Infinity ? to - from + 1 : LOG_CHUNK) {
+    const end = LOG_CHUNK === Infinity ? to : Math.min(to, start + LOG_CHUNK - 1);
+    out.push(...await contract.queryFilter("*", start, end));
+  }
+  return out;
+}
 
 // Loads everything the dashboards need in one pass and refreshes on every new block.
 export function DataProvider({ children }) {
   const [state, setState] = useState({ loading: true, error: "", batches: [], events: [], actors: [], names: {}, block: 0, now: Math.floor(Date.now() / 1000) });
   const busy = useRef(false);
+  // Events and block times already fetched, so each refresh only asks for the new blocks.
+  const cache = useRef({ to: DEPLOY_BLOCK - 1, logs: [], times: {} });
 
   const reload = useCallback(async () => {
     if (!isDeployed || busy.current) return;
@@ -16,11 +30,20 @@ export function DataProvider({ children }) {
     try {
       const c = getReadContract();
       const provider = getReadProvider();
-      const [ids, logs, latest] = await Promise.all([c.getBatchIds(), c.queryFilter("*"), provider.getBlock("latest")]);
+      const latest = await provider.getBlock("latest");
+      // A restarted local node starts again from block 0: forget what we had.
+      if (latest.number < cache.current.to) cache.current = { to: DEPLOY_BLOCK - 1, logs: [], times: {} };
+      const [ids, fresh] = await Promise.all([
+        c.getBatchIds(),
+        cache.current.to < latest.number ? fetchLogs(c, cache.current.to + 1, latest.number) : [],
+      ]);
       const batches = await Promise.all(ids.map(async id => ({ id, ...toBatch(await c.getBatch(id)) })));
 
-      const times = {};
-      await Promise.all([...new Set(logs.map(l => l.blockNumber))].map(async n => { times[n] = Number((await provider.getBlock(n)).timestamp); }));
+      const times = cache.current.times;
+      await Promise.all([...new Set(fresh.map(l => l.blockNumber))].filter(n => !(n in times))
+        .map(async n => { times[n] = Number((await provider.getBlock(n)).timestamp); }));
+      cache.current = { to: latest.number, logs: [...cache.current.logs, ...fresh], times };
+      const logs = cache.current.logs;
       const all = logs
         .filter(l => l.fragment)
         .map(l => ({ name: l.fragment.name, args: l.args, block: l.blockNumber, index: l.index, time: times[l.blockNumber], tx: l.transactionHash }));
@@ -46,7 +69,7 @@ export function DataProvider({ children }) {
     }
   }, []);
 
-  // Refresh when a new block appears (checked every 2 s) and right after our own transactions.
+  // Refresh when a new block appears (checked every 2 s locally, 6 s on Sepolia) and right after our own transactions.
   useEffect(() => {
     reload();
     if (!isDeployed) return;
@@ -54,7 +77,7 @@ export function DataProvider({ children }) {
     let last = -1;
     const timer = setInterval(async () => {
       try { const n = await provider.getBlockNumber(); if (n !== last) { last = n; reload(); } } catch { /* node down */ }
-    }, 2000);
+    }, POLL_MS);
     const onTx = () => reload();
     window.addEventListener("pharmachain:tx", onTx);
     return () => { clearInterval(timer); window.removeEventListener("pharmachain:tx", onTx); };

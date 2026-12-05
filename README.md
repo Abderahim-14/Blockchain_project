@@ -1,7 +1,7 @@
 # PharmaChain: Pharmaceutical Anti-Counterfeit Verification DApp
 
 ENSIA · Introduction to Blockchain · Mini-project 2026/2027 (topic 2)
-Team: Abderahim Khefif (lead, front-end) · Halla (smart contract) · Wanis (report, slides, demo video)
+Team (G8, Section 2): Abderahim Khefif (lead, front-end) · Hala Boutaya (smart contract) · Wanis Hadj Mohammed (slides, demo video)
 
 Manufacturers register medicine batches and the hashed serial number of every box. Each handover
 (manufacturer → distributor → pharmacy) is confirmed by both sides on-chain. Anyone can scan a box's
@@ -13,7 +13,7 @@ QR code and see whether it is **Genuine**, **Unknown** (counterfeit), **Already 
 ```
 contracts/        PharmaRegistry.sol (spec in docs/CONTRACT_SPEC.md)
 test/             44 Hardhat + Chai tests, 100% coverage
-scripts/          deploy.js (contract + actors) · seed.js (demo batches)
+scripts/          deploy.js (contract + actors) · seed.js (demo batches) · wallets/fund/verify (Sepolia)
 frontend/         React + Vite + ethers v6 app
 data/products.json   demo medicine catalogue
 docs/             ARCHITECTURE · CONTRACT_SPEC · PROBLEM_FACTS · REPORT_CONTRACT
@@ -78,6 +78,46 @@ Phone and laptop on the same Wi-Fi: open `http://<laptop-IP>:5173` on the phone.
 the chain at `http://<laptop-IP>:8545`, which works because the node listens on `0.0.0.0`.
 The phone camera only works on `https` or `localhost`; over plain Wi-Fi, use the phone's normal camera app
 on the printed QR (it opens the verify link directly).
+
+## Deploy on Sepolia (shared network)
+
+On a local node the whole chain lives on one laptop: if it stops, nobody can verify anything. On the
+public **Sepolia** test network the contract runs on thousands of independent nodes, and every actor
+(regulator, manufacturer, distributor, pharmacy, patient) reaches the same contract from their own
+device. Test ETH is free and has no value.
+
+**1. Create the six actor wallets** (test keys, saved in the git-ignored `.env`):
+```bash
+npm install
+npm run wallets          # prints the 6 addresses: regulator, Sanofi, Saidal, Pharma Est, El Amel, Ibn Sina
+```
+
+**2. Get test ETH for the regulator.** Paste the Regulator address into a Sepolia faucet, e.g.
+[Google Cloud faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia) or
+[Alchemy faucet](https://www.alchemy.com/faucets/ethereum-sepolia). About 0.05 Sepolia ETH is enough.
+
+**3. Share the ETH, deploy, seed** (each step waits for real blocks, ~12 s each):
+```bash
+npm run fund:sepolia     # regulator sends each actor enough test ETH for its own gas
+npm run deploy:sepolia   # deploys + approves the 5 actors, writes frontend/src/contract/sepolia.json
+npm run seed:sepolia     # 3 demo batches, writes frontend/public/serials-sepolia/
+```
+Then commit `frontend/src/contract/sepolia.json` and `frontend/public/serials-sepolia/` so the hosted
+site uses this deployment. To start over, run `deploy:sepolia` and `seed:sepolia` again.
+
+**4. (Optional) Publish the source on Etherscan**, so anyone can read the rules the contract enforces:
+put a free `ETHERSCAN_API_KEY` in `.env`, then `npm run verify:sepolia`.
+
+**5. Host the website on Vercel.** New Project → import this GitHub repo → *Root Directory* `frontend`
+→ add the environment variable `VITE_NETWORK=sepolia` → Deploy. You get a public `https://` link, so the
+phone camera scanner works too. Each push to `main` redeploys it.
+
+To run the site locally against Sepolia: `cd frontend && VITE_NETWORK=sepolia npm run dev`.
+
+**MetaMask for the demo:** import each actor's private key from `.env` (*Add account → Import account*)
+and pick the Sepolia network (the site offers to switch). The public RPC used by default is
+`https://ethereum-sepolia-rpc.publicnode.com`; set `SEPOLIA_RPC_URL` (scripts) and `VITE_RPC_URL`
+(site) to use your own Alchemy or Infura endpoint instead.
 
 ## Front-end overview
 - `src/lib/chain.js`: contract address/ABI, read-only provider, ID hashing (same formulas as the contract), readable error messages

@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { ShieldCheck, LayoutGrid, Factory, Truck, Store, ScanLine, Search, Bell, Wallet, AlertTriangle } from "lucide-react";
 import { useWallet } from "../lib/wallet";
 import { useData, isPending } from "../lib/data";
-import { CHAIN_ID, isDeployed, shortAddr } from "../lib/chain";
+import { CHAIN_ID, CONTRACT_ADDRESS, EXPLORER, IS_LOCAL, NETWORK_LABEL, isDeployed, shortAddr } from "../lib/chain";
 import { Button, Eyebrow, IconButton } from "./ui";
 
 const NAV = [
@@ -74,7 +74,7 @@ export default function Layout() {
         <main className="min-w-0 flex-1 px-4 py-5 md:px-5 md:py-7 md:pr-8 print:p-0">
           {!isDeployed && (
             <div className="mb-5 flex items-center gap-3 rounded-2xl bg-amberx-50 px-4 py-3 text-sm text-amberx-500">
-              <AlertTriangle className="h-4 w-4" /> No contract found. Start the local node and run the deploy script.
+              <AlertTriangle className="h-4 w-4" /> {IS_LOCAL ? "No contract found. Start the local node and run the deploy script." : "No Sepolia deployment found. Run npm run deploy:sepolia and commit frontend/src/contract/sepolia.json."}
             </div>
           )}
           <Outlet />
@@ -108,10 +108,12 @@ export function PageHeader({ eyebrow, title, subtitle, action }) {
           <Search className="h-4 w-4 text-faint" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search a lot number…" className="w-full bg-transparent text-[13px] outline-none placeholder:text-faint" />
         </form>
-        <span className="hidden items-center gap-2 rounded-full bg-brand-50 py-2 pl-2.5 pr-3.5 text-[13px] font-medium text-brand-900 md:inline-flex">
-          <span className="h-2 w-2 rounded-full bg-brand-500" /> Local chain · block {block.toLocaleString("en")}
+        <a href={EXPLORER && CONTRACT_ADDRESS ? `${EXPLORER}/address/${CONTRACT_ADDRESS}` : undefined} target="_blank" rel="noreferrer"
+          title={EXPLORER ? "Open the contract on Etherscan" : undefined}
+          className="hidden items-center gap-2 rounded-full bg-brand-50 py-2 pl-2.5 pr-3.5 text-[13px] font-medium text-brand-900 md:inline-flex">
+          <span className="h-2 w-2 rounded-full bg-brand-500" /> {IS_LOCAL ? "Local chain" : NETWORK_LABEL} · block {block.toLocaleString("en")}
           <span className="font-normal text-brand-600">{CHAIN_ID}</span>
-        </span>
+        </a>
         {account ? action : <Button onClick={connect} busy={connecting}><Wallet className="h-4 w-4" /> Connect wallet</Button>}
         {account && (
           <span className="hidden md:block"><IconButton title={incoming ? `${incoming} delivery waiting for you` : "No deliveries waiting"} className="relative">
