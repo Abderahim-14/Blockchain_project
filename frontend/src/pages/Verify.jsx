@@ -85,7 +85,7 @@ export default function Verify() {
       )}
 
       <Link to="/scan" className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm font-medium text-white"><ScanLine className="h-4 w-4" /> Scan another box</Link>
-      <p className="text-center text-[10.5px] text-faint">Verified on the PharmaChain ledger ({NETWORK_LABEL}) · block {block.toLocaleString("en")}</p>
+      <p className="text-center text-[10.5px] text-faint">Verified on the PharmaChain ledger ({NETWORK_LABEL}){block ? ` · block ${block.toLocaleString("en")}` : ""}</p>
     </div>
   );
 }

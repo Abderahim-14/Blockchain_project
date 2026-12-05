@@ -1,5 +1,5 @@
 import { Factory, Boxes, Send, CheckCircle2, ShoppingBag, Undo2, UserPlus, UserMinus } from "lucide-react";
-import { hm } from "../lib/data";
+import { hm, useData } from "../lib/data";
 import { fmtDate } from "../lib/chain";
 import { Actor } from "./ui";
 
@@ -55,7 +55,8 @@ export function ActivityList({ events, names, batches, limit, compact }) {
 
 // Vertical timeline for one batch (batch page, verify page)
 export function Timeline({ events, names, batches }) {
-  if (!events.length) return <p className="text-[13px] text-faint">No events.</p>;
+  const { loading } = useData();
+  if (!events.length) return <p className="text-[13px] text-faint">{loading ? "Loading the history from the blockchain…" : "No events."}</p>;
   return (
     <ol className="space-y-3">
       {events.map(e => {
