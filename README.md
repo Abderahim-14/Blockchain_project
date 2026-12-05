@@ -3,6 +3,10 @@
 ENSIA · Introduction to Blockchain · Mini-project 2026/2027 (topic 2)
 Team (G8, Section 2): Abderahim Khefif (lead, front-end) · Hala Boutaya (smart contract) · Wanis Hadj Mohammed (slides, demo video)
 
+**Live:** website <https://blockchain-project-mocha.vercel.app> · contract on Sepolia
+[`0xfb28E612b013083e2a376D603A81975e989234Dc`](https://sepolia.etherscan.io/address/0xfb28E612b013083e2a376D603A81975e989234Dc)
+· try a box: [Doliprane BX-0007](https://blockchain-project-mocha.vercel.app/verify/0xe9f972e18a5665857db37424c4d2d79efb37797ad497584f8141e24e93fa72f8/BX-0007)
+
 Manufacturers register medicine batches and the hashed serial number of every box. Each handover
 (manufacturer → distributor → pharmacy) is confirmed by both sides on-chain. Anyone can scan a box's
 QR code and see whether it is **Genuine**, **Unknown** (counterfeit), **Already sold** (copied code),
