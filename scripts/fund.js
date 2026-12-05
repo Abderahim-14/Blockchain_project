@@ -1,5 +1,6 @@
 // Shares the regulator's test ETH with the other five actors so each can pay its own gas.
-// Each actor gets enough for its part of the demo at the current gas price (times 2 for safety).
+// Each actor gets enough for its part of the demo at twice the current gas price, and never less
+// than at 5 gwei: Sepolia fees jump suddenly, and MetaMask asks for a fee reserve before each send.
 // Usage: npm run fund:sepolia
 const hre = require("hardhat");
 
@@ -16,7 +17,9 @@ const REGULATOR_NEEDS = 2_600_000; // deployment + 5 approvals + a recall
 async function main() {
   const [regulator, sanofi, saidal, distributor, amel, ibnsina] = await hre.ethers.getSigners();
   const fee = await hre.ethers.provider.getFeeData();
-  const price = (fee.maxFeePerGas ?? fee.gasPrice) * 2n;
+  const FLOOR = hre.ethers.parseUnits("5", "gwei");
+  const current = (fee.maxFeePerGas ?? fee.gasPrice) * 2n;
+  const price = current > FLOOR ? current : FLOOR;
   const fmt = v => `${hre.ethers.formatEther(v)} ETH`;
 
   const plan = [[sanofi, "Sanofi", GAS_BUDGET.sanofi], [saidal, "Saidal", GAS_BUDGET.saidal],
